@@ -25,11 +25,13 @@
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};
       if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.disablePushState=!0;
       n.queue=[];t=b.createElement(e);t.async=!0;
       t.src=v;s=b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
 
+      fbq.disablePushState = true;
       var pvEventId = 'pv_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
       fbq('init', '2153911028584475');
       fbq('track', 'PageView', {}, { eventID: pvEventId });
@@ -1252,6 +1254,7 @@
       border-radius: 10px;
       white-space: nowrap;
       box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+      cursor: pointer;
     }
 
     /* FOOTER COMPLIANCE */
@@ -1851,7 +1854,7 @@
         <span>Kit Completo • Acesso Imediato</span>
         <strong>R$ 17,99</strong>
       </div>
-      <a href="#videos-pratica" class="sticky-btn">QUERO O KIT AGORA</a>
+      <a href="#videos-pratica" class="sticky-btn js-smooth-scroll">QUERO O KIT AGORA</a>
     </div>
   </div>
 
@@ -1923,7 +1926,22 @@
       }
     });
 
-    // Captura de clique compatível com Utmizey + Meta Pixel antes do redirect
+    // Rolagem suave para âncoras internas (#videos-pratica) SEM alterar a URL
+    // Evita que Meta Pixel ou Utmizey disparem PageView duplicado ao clicar
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", function (e) {
+        const hash = (this.getAttribute("href") || "").trim();
+        if (hash.length <= 1) return;
+        const section = document.querySelector(hash);
+        if (!section) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // Captura de clique nos botões de checkout (Zuptos)
     document.addEventListener("click", function (e) {
       const target = e.target.closest("a, button");
       if (!target) return;
