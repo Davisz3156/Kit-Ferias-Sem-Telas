@@ -1267,6 +1267,7 @@
       margin-bottom: 8px;
     }
   </style>
+  <script src="https://utmizey.com.br/v3/pixel.js" data-utmizey-pixel="64e8193b-aacb-49e3-83b7-4bb223d74247" defer></script>
 </head>
 <body>
 
@@ -1802,7 +1803,7 @@
           <div class="receipt-price">R$ 17,99</div>
           <div class="receipt-unit">Pagamento único • Sem mensalidade</div>
 
-          <a href="https://loja.semtellas.online/checkout/v5/Dr3DrsHJHoK2K2F0xWiUbB" class="btn-cta btn-checkout js-checkout-btn">
+          <a href="https://app.zuptos.com.br/checkout/35943d27e1b4195c" class="btn-cta btn-checkout js-checkout-btn">
             QUERO O KIT POR R$ 17,99
             <small>Liberação automática via Pix ou Cartão</small>
           </a>
@@ -1865,9 +1866,9 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURAÇÃO DO CHECKOUT OFICIAL GG CHECKOUT + UTMS + FBCLID + PIXEL
+    // 1. CONFIGURAÇÃO DO CHECKOUT ZUPTOS + UTMIZEY + UTMS + FBCLID + PIXEL
     // =========================================================================
-    const CHECKOUT_URL = "https://loja.semtellas.online/checkout/v5/Dr3DrsHJHoK2K2F0xWiUbB";
+    const CHECKOUT_URL = "https://app.zuptos.com.br/checkout/35943d27e1b4195c";
     const CHECKOUT_PIXEL_DATA = {
       content_ids: ["kit-ferias-sem-telas"],
       content_type: "product",
@@ -1888,12 +1889,16 @@
       return match ? decodeURIComponent(match[2]) : "";
     }
 
-    function buildCheckoutUrl() {
-      const targetUrl = new URL(CHECKOUT_URL);
+    function buildCheckoutUrl(linkElement) {
+      const currentHref = linkElement && linkElement.getAttribute ? (linkElement.getAttribute("href") || "").trim() : "";
+      const baseHref = currentHref && currentHref.includes("app.zuptos.com.br") ? currentHref : CHECKOUT_URL;
+      const targetUrl = new URL(baseHref, window.location.origin);
       const currentParams = new URLSearchParams(window.location.search);
 
       currentParams.forEach((value, key) => {
-        if (value) targetUrl.searchParams.set(key, value);
+        if (value && !targetUrl.searchParams.has(key)) {
+          targetUrl.searchParams.set(key, value);
+        }
       });
 
       // Recupera fbclid do cookie _fbc se não estiver explícito na URL
@@ -1911,14 +1916,14 @@
     }
 
     // Atualiza o href dos botões de checkout antecipadamente com UTMs + fbclid
-    document.querySelectorAll('.btn-checkout, #oferta .btn-cta, a[href*="loja.semtellas.online"]').forEach((btn) => {
+    document.querySelectorAll('.btn-checkout, #oferta .btn-cta, a[href*="app.zuptos.com.br"]').forEach((btn) => {
       const rawHref = (btn.getAttribute("href") || "").trim();
       if (!rawHref.startsWith("#")) {
-        btn.setAttribute("href", buildCheckoutUrl());
+        btn.setAttribute("href", buildCheckoutUrl(btn));
       }
     });
 
-    // Captura global delegada no document para garantir disparo completo antes do redirect
+    // Captura de clique compatível com Utmizey + Meta Pixel antes do redirect
     document.addEventListener("click", function (e) {
       const target = e.target.closest("a, button");
       if (!target) return;
@@ -1927,13 +1932,12 @@
       if (rawHref.startsWith("#")) return;
 
       const isCheckoutTarget =
-        rawHref.includes("loja.semtellas.online") ||
+        rawHref.includes("app.zuptos.com.br") ||
         target.matches(".btn-checkout, #oferta .btn-cta");
 
       if (!isCheckoutTarget) return;
 
       e.preventDefault();
-      e.stopImmediatePropagation();
 
       if (checkoutRedirectInProgress) return;
       checkoutRedirectInProgress = true;
@@ -1961,11 +1965,11 @@
         }
       } catch (err) {}
 
-      const finalUrl = buildCheckoutUrl();
+      const finalUrl = buildCheckoutUrl(target);
       setTimeout(() => {
         window.location.href = finalUrl;
       }, 550);
-    }, true);
+    }, false);
 
     // =========================================================================
     // 2. TROCA DE ABAS (SQUISHIES / DESENHOS / BRINCADEIRAS)
