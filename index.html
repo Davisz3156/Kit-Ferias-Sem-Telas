@@ -14,12 +14,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- =====================================================================
-       META PIXEL BASE BLINDADO (ID: 2153911028584475)
+       META PIXEL BASE BLINDADO (ID: 1521864176456364)
   ====================================================================== -->
   <script>
     (function () {
-      if (window.__metaPixel2153911028584475Init) return;
-      window.__metaPixel2153911028584475Init = true;
+      if (window.__metaPixel1521864176456364Init) return;
+      window.__metaPixel1521864176456364Init = true;
 
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -33,12 +33,12 @@
 
       fbq.disablePushState = true;
       var pvEventId = 'pv_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
-      fbq('init', '2153911028584475');
+      fbq('init', '1521864176456364');
       fbq('track', 'PageView', {}, { eventID: pvEventId });
     })();
   </script>
   <noscript>
-    <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2153911028584475&ev=PageView&noscript=1" />
+    <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1521864176456364&ev=PageView&noscript=1" />
   </noscript>
 
   <style>
@@ -1270,7 +1270,7 @@
       margin-bottom: 8px;
     }
   </style>
-  <script src="https://utmizey.com.br/v3/pixel.js" data-utmizey-pixel="64e8193b-aacb-49e3-83b7-4bb223d74247" defer></script>
+  <script src="https://utmizey.com.br/v3/pixel.js" data-utmizey-pixel="8bb3be31-73cf-430f-bc03-1b267db3b1cf" defer></script>
 </head>
 <body>
 
@@ -1880,8 +1880,10 @@
       currency: "BRL"
     };
 
-    let addToCartTracked = false;
     let checkoutRedirectInProgress = false;
+    window.addEventListener("pageshow", () => {
+      checkoutRedirectInProgress = false;
+    });
 
     function generateEventId(prefix) {
       return prefix + "_" + Date.now() + "_" + Math.random().toString(36).substring(2, 9);
@@ -1895,7 +1897,7 @@
     function buildCheckoutUrl(linkElement) {
       const currentHref = linkElement && linkElement.getAttribute ? (linkElement.getAttribute("href") || "").trim() : "";
       const baseHref = currentHref && currentHref.includes("app.zuptos.com.br") ? currentHref : CHECKOUT_URL;
-      const targetUrl = new URL(baseHref, window.location.origin);
+      const targetUrl = new URL(baseHref, CHECKOUT_URL);
       const currentParams = new URLSearchParams(window.location.search);
 
       currentParams.forEach((value, key) => {
@@ -1963,25 +1965,9 @@
       const icEventId = generateEventId("ic");
 
       if (typeof fbq === "function") {
-        if (!addToCartTracked) {
-          fbq("track", "AddToCart", CHECKOUT_PIXEL_DATA, { eventID: generateEventId("atc") });
-          addToCartTracked = true;
-        }
         fbq("track", "InitiateCheckout", CHECKOUT_PIXEL_DATA, { eventID: icEventId });
       }
 
-      // Beacon auxiliar para evitar perda do InitiateCheckout em navegadores in-app (Instagram/Facebook)
-      try {
-        const beaconUrl =
-          "https://www.facebook.com/tr?id=2153911028584475&ev=InitiateCheckout" +
-          "&cd[value]=17.99&cd[currency]=BRL&cd[content_type]=product" +
-          "&eid=" + encodeURIComponent(icEventId) +
-          "&dl=" + encodeURIComponent(window.location.href) +
-          "&noscript=1";
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon(beaconUrl);
-        }
-      } catch (err) {}
 
       const finalUrl = buildCheckoutUrl(target);
       setTimeout(() => {
