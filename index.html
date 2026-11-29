@@ -1872,14 +1872,6 @@
     // 1. CONFIGURAÇÃO DO CHECKOUT ZUPTOS + UTMIZEY + UTMS + FBCLID + PIXEL
     // =========================================================================
     const CHECKOUT_URL = "https://app.zuptos.com.br/checkout/35943d27e1b4195c";
-    const CHECKOUT_PIXEL_DATA = {
-      content_ids: ["kit-ferias-sem-telas"],
-      content_type: "product",
-      num_items: 1,
-      value: 17.99,
-      currency: "BRL"
-    };
-
     let checkoutRedirectInProgress = false;
     window.addEventListener("pageshow", () => {
       checkoutRedirectInProgress = false;
@@ -1962,12 +1954,8 @@
       if (checkoutRedirectInProgress) return;
       checkoutRedirectInProgress = true;
 
-      const icEventId = generateEventId("ic");
-
-      if (typeof fbq === "function") {
-        fbq("track", "InitiateCheckout", CHECKOUT_PIXEL_DATA, { eventID: icEventId });
-      }
-
+      // O InitiateCheckout NÃO é disparado aqui. Ele é enviado só pelo checkout (Zuptos),
+      // para não contar a finalização de compra em duplicidade.
 
       const finalUrl = buildCheckoutUrl(target);
       setTimeout(() => {
